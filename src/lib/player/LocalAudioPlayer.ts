@@ -381,6 +381,11 @@ export class LocalAudioPlayer {
     }
   }
 
+  /** Local media element for a non-invasive, optional audio visualizer. */
+  getVisualizationAudio(): HTMLAudioElement | null {
+    return this.player
+  }
+
   // Playback controls
 
   playPause(): void {

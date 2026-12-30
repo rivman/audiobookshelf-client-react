@@ -2,10 +2,12 @@
 
 import IconBtn from '@/components/ui/IconBtn'
 import Tooltip from '@/components/ui/Tooltip'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePlayerShellLayout } from '@/hooks/usePlayerShellLayout'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
 import { layoutClass, playerShellVariant, type LayoutClasses } from './playerShellClasses'
+import OrganicAudioWave from './OrganicAudioWave'
 import type { PlayerControlsState } from './usePlayerControlsState'
 
 const TRANSPORT_ROW: LayoutClasses = {
@@ -53,6 +55,7 @@ interface PlayerTransportControlsProps {
 
 export default function PlayerTransportControls({ controls, variant = 'full' }: PlayerTransportControlsProps) {
   const t = useTypeSafeTranslations()
+  const isDesktop = useMediaQuery('lg')
   const { isPlayerFullscreen, isLandscapeCompact } = usePlayerShellLayout()
   const layout = playerShellVariant(isPlayerFullscreen, isLandscapeCompact)
   const {
@@ -96,13 +99,24 @@ export default function PlayerTransportControls({ controls, variant = 'full' }: 
     </Tooltip>
   )
 
+  const playButton = (
+    <IconBtn borderless size="custom" loading={isLoading} outlined={false} className={playClass} ariaLabel={isPlaying ? t('ButtonPause') : t('ButtonPlay')} onClick={playPause}>
+      {isPlaying ? 'pause' : 'play_arrow'}
+    </IconBtn>
+  )
+
   return (
     <div className={mergeClasses('player-transport', layoutClass(TRANSPORT_ROW, layout), miniDesktopOnShell && TRANSPORT_ROW_MINI_DESKTOP)}>
       {!isCompactTransport && renderChapterSlot(previousButtonTooltipText, 'first_page', handlePreviousChapter)}
       {renderJumpButton(jumpBackwardTooltipText, 'replay', jumpBackward, 'player-transport-jump-back')}
-      <IconBtn borderless size="custom" loading={isLoading} outlined={false} className={playClass} ariaLabel={isPlaying ? t('ButtonPause') : t('ButtonPlay')} onClick={playPause}>
-        {isPlaying ? 'pause' : 'play_arrow'}
-      </IconBtn>
+      {isDesktop ? (
+        <div className="relative flex shrink-0 items-center justify-center">
+          <OrganicAudioWave mode={controls.playerHandler.state.settings.audioVisualizer ?? 'auto'} active={isPlaying && !isLoading} getAudio={controls.playerHandler.controls.getVisualizationAudio} />
+          {playButton}
+        </div>
+      ) : (
+        playButton
+      )}
       {renderJumpButton(jumpForwardTooltipText, 'forward_media', jumpForward, 'player-transport-jump-forward')}
       {!isCompactTransport && renderChapterSlot(nextButtonTooltipText, 'last_page', handleNextChapter, !hasNext)}
     </div>

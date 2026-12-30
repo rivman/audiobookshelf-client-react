@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+export type AudioVisualizerMode = 'auto' | 'always' | 'off'
+
 export interface PlayerSettings {
+  audioVisualizer?: AudioVisualizerMode
   /** Track shows chapter instead of full duration */
   useChapterTrack: boolean
   /** Seconds to jump forward */
@@ -41,6 +44,7 @@ export interface UsePlayerSettingsReturn {
 const STORAGE_KEY = 'absPlayerSettings'
 
 const DEFAULT_SETTINGS: PlayerSettings = {
+  audioVisualizer: 'auto',
   useChapterTrack: false,
   jumpForwardAmount: 10,
   jumpBackwardAmount: 10,
@@ -74,6 +78,7 @@ function loadSettingsFromStorage(): PlayerSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      audioVisualizer: parsed.audioVisualizer === 'always' || parsed.audioVisualizer === 'off' ? parsed.audioVisualizer : 'auto',
       // Ensure playbackRateIncrementDecrement is valid
       playbackRateIncrementDecrement:
         parsed.playbackRateIncrementDecrement === 0.05 || parsed.playbackRateIncrementDecrement === 0.1

@@ -131,6 +131,8 @@ export interface PlayerHandlerControls {
   closePlayer: (localOnly?: boolean) => Promise<void>
   /** Read playback time from the player instance (for handlers without tick subscriptions). */
   getCurrentTime: () => number
+  /** Local-only audio tap; unavailable during casting. */
+  getVisualizationAudio?: () => HTMLAudioElement | null
   /** True if this client itself asked the server to close that session (so a `user_session_closed` for it is just an echo) */
   wasSessionClosedLocally: (sessionId: string) => boolean
 }
@@ -617,6 +619,10 @@ export function usePlayerHandler(options: UsePlayerHandlerOptions = {}): UsePlay
   }, [decrementPersistedPlaybackRate])
 
   const getCurrentTime = useCallback(() => playerRef.current?.getCurrentTime() ?? currentTimeRef.current, [])
+  const getVisualizationAudio = useCallback(() => {
+    const player = playerRef.current
+    return player instanceof LocalAudioPlayer ? player.getVisualizationAudio() : null
+  }, [])
 
   const stopPlaybackImmediately = useCallback(() => {
     stopSyncInterval()
@@ -686,6 +692,7 @@ export function usePlayerHandler(options: UsePlayerHandlerOptions = {}): UsePlay
       stopPlaybackImmediately,
       closePlayer,
       getCurrentTime,
+      getVisualizationAudio,
       wasSessionClosedLocally: wasClosedLocally
     }),
     [
@@ -705,6 +712,7 @@ export function usePlayerHandler(options: UsePlayerHandlerOptions = {}): UsePlay
       stopPlaybackImmediately,
       closePlayer,
       getCurrentTime,
+      getVisualizationAudio,
       wasClosedLocally
     ]
   )

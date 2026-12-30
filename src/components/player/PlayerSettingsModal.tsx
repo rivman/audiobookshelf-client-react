@@ -4,6 +4,7 @@ import Modal from '@/components/modals/Modal'
 import ModalOuterContent from '@/components/modals/ModalOuterContent'
 import Dropdown, { DropdownItem } from '@/components/ui/Dropdown'
 import ToggleSwitch from '@/components/ui/ToggleSwitch'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { PlayerSettings } from '@/hooks/usePlayerSettings'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 
@@ -24,6 +25,7 @@ const PLAYBACK_RATE_INCREMENT_VALUES: DropdownItem[] = [
 
 export default function PlayerSettingsModal({ isOpen, settings, hasChapters, zIndexClass, onClose, onUpdateSettings }: PlayerSettingsModalProps) {
   const t = useTypeSafeTranslations()
+  const isDesktop = useMediaQuery('lg')
 
   // Jump time values in seconds
   const JUMP_VALUES: DropdownItem[] = [
@@ -59,6 +61,24 @@ export default function PlayerSettingsModal({ isOpen, settings, hasChapters, zIn
         <div className="flex flex-col gap-5">
           {/* Use chapter track toggle — hidden when the current item has no chapters */}
           {hasChapters && <ToggleSwitch value={settings.useChapterTrack} label={t('LabelUseChapterTrack')} onChange={handleUseChapterTrackChange} />}
+
+          {isDesktop && (
+            <Dropdown
+              label={t('LabelAudioVisualizer')}
+              value={settings.audioVisualizer ?? 'auto'}
+              items={[
+                { text: t('LabelAudioVisualizerAuto'), value: 'auto' },
+                { text: t('LabelAudioVisualizerAlways'), value: 'always' },
+                { text: t('LabelAudioVisualizerOff'), value: 'off' }
+              ]}
+              onChange={(value) => {
+                if (value === 'auto' || value === 'always' || value === 'off') {
+                  onUpdateSettings({ audioVisualizer: value })
+                }
+              }}
+              usePortal
+            />
+          )}
 
           {/* Jump forward amount dropdown */}
           <Dropdown label={t('LabelJumpForwardAmount')} value={settings.jumpForwardAmount} items={JUMP_VALUES} onChange={handleJumpForwardChange} usePortal />
